@@ -39,3 +39,52 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Dependencies and build output
+dist/
+__pycache__/
+venv/
+.venv/
+
+# Environment files (.env.example stays tracked)
+.env
+.env*.local
+.env.production
+!.env.example
+
+# Platform and OS
+*.log
+
+# Local notes and AI-agent files (not part of the project)
+AGENTS.md
+GEMINI.md
+.agents/
+.cursor/
+.windsurf/
+/memory/
+*_SUMMARY.md
+*_FIX*.md
+*_COMPLETE*.md
+*_CHECKLIST.md
+*_UPDATE.md
+*_IMPLEMENTATION.md
+GITHUB_SETUP*.md
+GETTING_STARTED.md
+QUICKSTART.md
+SETUP*.md
+SUPABASE_SETUP.md
+DEPLOY.md
+/DEPLOYMENT*.md
+PERFORMANCE.md
+OPTIMIZATION*.md
+PHASES.md
+DOC_AUDIT.md
+CLIENT_HANDOFF.md
+DELIVERY.md
+IMAGE_REFERENCE.md
+/CONTENT.md
+test_result*.md
+*instructions*.txt
+dev_output.txt
+notes.txt
+todo.txt

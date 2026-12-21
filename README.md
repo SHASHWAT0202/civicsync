@@ -1,56 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CivicSync
 
-## Getting Started
+A civic issue-reporting platform that connects residents with the people who fix things.
+Citizens report local problems such as potholes, broken roads, sewer, water-supply, electricity
+and garbage issues with photos and a map location; the community upvotes and discusses them;
+administrators triage, update status and close them out, and every status change is emailed back
+to the reporter.
 
-First, run the development server:
+**Live demo:** https://civicsync.vercel.app
+
+## Features
+
+- **Report an issue** — title, description, category, up to 5 photos (uploaded to Cloudinary) and
+  a location captured from the browser's geolocation.
+- **Map view** — every visible complaint plotted on Google Maps, plus a map preview on the home page.
+- **Browse and filter** — public complaint feed filtered by category and status, with a detail page per complaint.
+- **Community signals** — one upvote per user per complaint and comments with replies on each report.
+- **Status lifecycle** — `pending → in-progress → completed / rejected`, with an email to the reporter
+  on submission and on every status change (Nodemailer over SMTP).
+- **Escalation** — a live timer on each open complaint; anything unresolved for 7+ days is flagged and
+  can be reported to the super admin by email.
+- **Admin dashboard** — complaint queue, status updates, flagging reports as fake, and hiding reports from the public feed.
+- **Super-admin portal** — complaint overview, resolution time and rejection-rate statistics,
+  long-pending list, and adding or removing admins.
+- **Gamification** — points, levels and unlockable badges (first report, first resolution,
+  5 complaints, 10 resolved, 50 votes received, and more) on the user's profile.
+- **Auth and user sync** — Clerk sign-in; a Svix-verified Clerk webhook mirrors users into MongoDB
+  and sends a welcome email.
+- Light/dark theme.
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 15 (App Router, route handlers), React 19, TypeScript |
+| Styling / UI | Tailwind CSS 4, Radix UI primitives, Headless UI, Framer Motion |
+| Auth | Clerk (`clerkMiddleware`, webhooks verified with Svix) |
+| Database | MongoDB (native driver + Mongoose models) |
+| Media | Cloudinary |
+| Maps | Google Maps JavaScript API |
+| Email | Nodemailer (SMTP) |
+| Hosting | Vercel |
+
+## Project structure
+
+```
+app/            pages (home, complaints, map, dashboard, admin, super-admin) and API route handlers
+app/api/        complaints, votes, comments, uploads, users/rewards, admin and Clerk webhook endpoints
+components/     shared UI (navbar, map preview, complaint timer, comment section, ui/ primitives)
+lib/            MongoDB connection, email templates, auth helpers
+models/         Mongoose schemas: Complaint, User, Vote, Feedback
+types/          shared TypeScript types
+```
+
+## Running locally
+
+Requires Node.js 20+, a MongoDB database, and Clerk, Cloudinary and Google Maps credentials.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/SHASHWAT0202/civicsync.git
+cd civicsync
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Name | Purpose |
+| --- | --- |
+| `MONGODB_URI`, `MONGODB_DB` | MongoDB connection and database name |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk authentication |
+| `CLERK_WEBHOOK_SECRET` | Verifies the Clerk user webhook (`/api/webhooks/clerk`) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Map view and map preview |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USER`, `EMAIL_PASSWORD`, `EMAIL_FROM` | Outgoing notification email |
+| `NEXT_PUBLIC_SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_EMAIL` | Account that gets the super-admin portal and escalation emails |
+| `NEXT_PUBLIC_APP_URL` | Base URL used in email links |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Scripts
 
-## Email Notifications
-
-CivicSync now includes email notification features:
-
-1. **User Registration**: Welcome emails are sent when new users register
-2. **Complaint Submission**: Confirmation emails are sent when users submit new complaints
-3. **Status Updates**: Users receive email notifications when admins update the status of their complaints
-
-To configure email settings, create or update your `.env.local` file with the following variables:
-
-```
-EMAIL_HOST=smtp.example.com
-EMAIL_PORT=587
-EMAIL_SECURE=false
-EMAIL_USER=your-email@example.com
-EMAIL_PASSWORD=your-app-password
-EMAIL_FROM="CivicSync <noreply@civicsync.com>"
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — development server (Turbopack)
+- `npm run build` / `npm start` — production build and server
+- `npm run lint` — ESLint
