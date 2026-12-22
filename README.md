@@ -32,7 +32,7 @@ to the reporter.
 
 | Layer | Choice |
 | --- | --- |
-| Framework | Next.js 15 (App Router, route handlers), React 19, TypeScript |
+| Framework | Next.js 16 (App Router, route handlers), React 19, TypeScript |
 | Styling / UI | Tailwind CSS 4, Radix UI primitives, Headless UI, Framer Motion |
 | Auth | Clerk (`clerkMiddleware`, webhooks verified with Svix) |
 | Database | MongoDB (native driver + Mongoose models) |

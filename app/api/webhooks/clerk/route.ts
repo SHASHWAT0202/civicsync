@@ -31,11 +31,14 @@ export async function POST(req: Request) {
 
   // Verify the webhook
   try {
-    evt = wh.verify(body, {
+    // svix 2's verify() throws on a bad signature and returns nothing, so parse
+    // the verified body ourselves (svix 1 returned JSON.parse(body)).
+    wh.verify(body, {
       "svix-id": svix_id,
       "svix-timestamp": svix_timestamp,
       "svix-signature": svix_signature,
-    }) as WebhookEvent;
+    });
+    evt = JSON.parse(body) as WebhookEvent;
   } catch (err) {
     console.error("Error verifying webhook:", err);
     return new Response("Error verifying webhook", {
